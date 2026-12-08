@@ -8,4 +8,7 @@
     <Project Path="src/MiniBank.Transfers/MiniBank.Transfers.csproj" />
     <Project Path="src/MiniBank.Web.Legacy/MiniBank.Web.Legacy.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MiniBank.Transfers.Tests/MiniBank.Transfers.Tests.csproj" />
+  </Folder>
 </Solution>
