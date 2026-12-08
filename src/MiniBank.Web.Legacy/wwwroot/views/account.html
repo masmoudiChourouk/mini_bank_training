@@ -1,0 +1,55 @@
+<div class="page-header">
+  <h2>Compte {{account.id}} <small>{{account.iban}}</small></h2>
+  <p class="lead">Solde : <strong>{{account.balance | number:2}} {{account.currency}}</strong></p>
+</div>
+
+<div class="row">
+  <div class="col-md-5">
+    <h4>Relevé</h4>
+    <table class="table table-condensed" style="background: #fff;">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Libellé</th>
+          <th class="text-right">Montant</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="line in statement.lines">
+          <td>{{line.bookedAt | date:'dd/MM/yyyy HH:mm'}}</td>
+          <td>{{line.label}}</td>
+          <td class="text-right" ng-class="line.amount < 0 ? 'amount-negative' : 'amount-positive'">{{line.amount | number:2}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col-md-7">
+    <h4>Virements émis</h4>
+    <table class="table table-condensed" style="background: #fff;">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Vers</th>
+          <th class="text-right">Montant</th>
+          <th class="text-right">Frais</th>
+          <th>Référence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="t in history.items">
+          <td>{{t.bookedAt | date:'dd/MM/yyyy'}}</td>
+          <td>{{t.targetAccountId}}</td>
+          <td class="text-right">{{t.amount | number:2}} {{t.sourceCurrency}}</td>
+          <td class="text-right">{{t.fee | number:2}}</td>
+          <td ng-bind-html="t.referenceHtml"></td>
+        </tr>
+      </tbody>
+    </table>
+    <ul class="pager">
+      <li ng-class="{disabled: page === 1}"><a href="" ng-click="page > 1 && loadTransfers(page - 1)">&larr;</a></li>
+      <li><span>{{page}}</span></li>
+      <li ng-class="{disabled: !history.hasMore}"><a href="" ng-click="history.hasMore && loadTransfers(page + 1)">&rarr;</a></li>
+    </ul>
+  </div>
+</div>

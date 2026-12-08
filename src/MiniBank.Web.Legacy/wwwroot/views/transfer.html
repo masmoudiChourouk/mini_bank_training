@@ -1,0 +1,36 @@
+<div class="page-header">
+  <h2>Nouveau virement</h2>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <form name="transferForm" ng-submit="submit()" novalidate>
+      <div class="form-group">
+        <input type="text" class="form-control" ng-model="transfer.sourceAccountId" placeholder="Compte à débiter (ex. ACC-0001)" required>
+      </div>
+      <div class="form-group">
+        <input type="text" class="form-control" ng-model="transfer.targetAccountId" placeholder="Compte à créditer" required>
+      </div>
+      <div class="form-group">
+        <input type="number" step="0.01" class="form-control" ng-model="transfer.amount" placeholder="Montant" required>
+      </div>
+      <div class="form-group">
+        <input type="text" class="form-control" ng-model="transfer.reference" placeholder="Référence (facultative)">
+      </div>
+      <button type="submit" class="btn btn-primary" ng-disabled="sending || transferForm.$invalid">
+        <span class="glyphicon glyphicon-send"></span>
+      </button>
+    </form>
+  </div>
+
+  <div class="col-md-6" ng-if="result">
+    <div class="panel panel-success">
+      <div class="panel-heading">Virement {{result.reference}}</div>
+      <div class="panel-body">
+        <p>Débité : {{result.amount | number:2}} {{result.sourceCurrency}} + frais {{result.fee | number:2}}</p>
+        <p>Crédité : {{result.creditedAmount | number:2}} {{result.targetCurrency}}</p>
+        <p ng-if="result.fxQuote">Taux appliqué : {{result.fxQuote.rate}} ({{result.fxQuote.provider}})</p>
+      </div>
+    </div>
+  </div>
+</div>

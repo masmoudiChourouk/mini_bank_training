@@ -1,0 +1,39 @@
+body {
+  background: #f4f4f4;
+}
+
+.page-header {
+  margin-top: 10px;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.amount-positive {
+  color: #3c9a3c;
+}
+
+.amount-negative {
+  color: #d9534f;
+}
+
+.text-muted-light {
+  color: #aaa;
+}
+
+.mb-toast {
+  display: none;
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  padding: 12px 18px;
+  background: #333;
+  color: #fff;
+  border-radius: 3px;
+  z-index: 1000;
+}
+
+.mb-toast.error {
+  background: #c9302c;
+}

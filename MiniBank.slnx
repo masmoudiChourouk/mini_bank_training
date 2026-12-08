@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MiniBank.Accounts/MiniBank.Accounts.csproj" />
+    <Project Path="src/MiniBank.AppHost/MiniBank.AppHost.csproj" />
+    <Project Path="src/MiniBank.FxRates/MiniBank.FxRates.csproj" />
+    <Project Path="src/MiniBank.Gateway/MiniBank.Gateway.csproj" />
+    <Project Path="src/MiniBank.ServiceDefaults/MiniBank.ServiceDefaults.csproj" />
+    <Project Path="src/MiniBank.Transfers/MiniBank.Transfers.csproj" />
+    <Project Path="src/MiniBank.Web.Legacy/MiniBank.Web.Legacy.csproj" />
+  </Folder>
+</Solution>

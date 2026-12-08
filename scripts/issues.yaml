@@ -1,0 +1,173 @@
+# Backlog des labs : labels et issues GitHub de MiniBank.
+# Au lab 1.4, Copilot crée ces labels puis ces issues, dans cet ordre, sur le dépôt GitHub
+# neuf du stagiaire et avant toute pull request : elles reçoivent alors les numéros #1 à #11
+# cités dans les énoncés des labs.
+
+labels:
+  - { name: bug, color: d73a4a, description: "Comportement incorrect" }
+  - { name: évolution, color: a2eeef, description: "Nouvelle fonctionnalité" }
+  - { name: tests, color: 0e8a16, description: "Tests et couverture" }
+  - { name: ci-cd, color: 1d76db, description: "Intégration et déploiement continus" }
+  - { name: sécurité, color: b60205, description: "Secrets, vulnérabilités, durcissement" }
+  - { name: docker, color: 0db7ed, description: "Images de conteneur" }
+  - { name: base-de-données, color: 5319e7, description: "PostgreSQL, EF Core, migrations" }
+  - { name: frontend, color: fbca04, description: "Interface web" }
+  - { name: kubernetes, color: 326ce5, description: "Déploiement Kubernetes" }
+
+issues:
+  - lab: "1.4"
+    title: "Frais de virement en devise incorrects"
+    labels: [bug]
+    body: |
+      ## Constat
+      Un client conteste les frais d'un virement de **425,00 EUR** depuis `ACC-0001` vers `ACC-0016` (compte en USD).
+      MiniBank a facturé **2,12 EUR** de frais.
+
+      ## Règle attendue
+      Grille tarifaire des virements entre devises différentes : 0,5 % du montant, minimum 2,00,
+      arrondi au centime le plus proche, **la demi-unité étant arrondie au centime supérieur**.
+      Pour 425,00 EUR : 425 × 0,005 = 2,125, donc **2,13 EUR** attendus.
+
+      ## Reproduction
+      ```bash
+      curl -s -X POST http://localhost:5080/api/transfers \
+        -H 'Content-Type: application/json' \
+        -d '{"sourceAccountId":"ACC-0001","targetAccountId":"ACC-0016","amount":425}'
+      ```
+
+      ## Critères d'acceptation
+      - [ ] Un test reproduit le cas de 425,00 EUR et échoue avant correction.
+      - [ ] Les frais respectent la grille pour tous les montants, y compris les demi-centimes.
+
+  - lab: "1.4"
+    title: "Libellé de devise manquant dans le relevé"
+    labels: [bug]
+    body: |
+      ## Constat
+      Le relevé d'un compte (`GET /api/accounts/{id}/statement`) donne des montants sans leur devise.
+      L'écran « Compte » du frontend affiche donc « -427.12 » sans préciser EUR, USD ou TND.
+
+      ## Critères d'acceptation
+      - [ ] La réponse du relevé indique la devise du compte.
+      - [ ] L'écran « Compte » affiche la devise à côté de chaque montant du relevé.
+      - [ ] Le contrat d'API reste rétrocompatible : aucun champ existant n'est renommé ni supprimé.
+
+  - lab: "2.2"
+    title: "Ajouter l'endpoint « plafond restant du jour »"
+    labels: [évolution]
+    body: |
+      ## Besoin
+      Avant de saisir un virement, le conseiller veut connaître le montant encore disponible
+      sous le plafond journalier de 10 000 du compte émetteur.
+
+      ## Proposition
+      `GET /api/transfers/limits/{accountId}` renvoie le plafond, le montant déjà émis aujourd'hui (UTC)
+      et le montant restant.
+
+      ## Critères d'acceptation
+      - [ ] 200 avec `dailyLimit`, `sentToday`, `remaining` pour un compte existant.
+      - [ ] 404 au format ProblemDetails pour un compte inconnu.
+      - [ ] Endpoint accessible par le Gateway.
+      - [ ] Tests d'intégration.
+
+  - lab: "2.3"
+    title: "Couvrir les cas d'erreur des virements par des tests"
+    labels: [tests]
+    body: |
+      ## Constat
+      Aucun test ne vérifie les refus métier des virements : plafond journalier,
+      devise non supportée, solde insuffisant.
+
+      ## Critères d'acceptation
+      - [ ] Tests d'intégration pour le plafond journalier dépassé, la devise non supportée et le solde insuffisant.
+      - [ ] Chaque test vérifie le code HTTP et le titre du ProblemDetails renvoyé.
+      - [ ] Couverture de lignes de `MiniBank.Transfers` **≥ 70 %**.
+
+  - lab: "2.4"
+    title: "Mettre en place la CI"
+    labels: [ci-cd]
+    body: |
+      ## Besoin
+      Aucune vérification automatique ne s'exécute sur les pull requests.
+
+      ## Critères d'acceptation
+      - [ ] `.github/workflows/ci.yml` : build, tests unitaires et d'intégration, couverture.
+      - [ ] Le job échoue si la couverture de Transfers passe sous 70 %.
+      - [ ] Actions épinglées par SHA, `permissions` minimales, cache NuGet, résumé de job.
+      - [ ] CI obligatoire sur `main` par un ruleset.
+
+  - lab: "3.1"
+    title: "Supprimer les secrets du dépôt"
+    labels: [sécurité]
+    body: |
+      ## Constat
+      Des valeurs sensibles sont versionnées dans les fichiers de configuration des services.
+
+      ## Critères d'acceptation
+      - [ ] Plus aucun secret dans les fichiers suivis par Git (contrôle par `detect-secrets`).
+      - [ ] Les valeurs de développement passent par les paramètres Aspire ou les user-secrets.
+      - [ ] La protection des pushs est active sur le dépôt.
+
+  - lab: "3.2"
+    title: "Conteneuriser les services"
+    labels: [docker, sécurité]
+    body: |
+      ## Besoin
+      Produire une image de conteneur pour Gateway, Accounts, Transfers et FxRates.
+
+      ## Critères d'acceptation
+      - [ ] Images construites par le SDK .NET (`dotnet publish /t:PublishContainer`), sans Dockerfile.
+      - [ ] Les conteneurs tournent avec un utilisateur non root.
+      - [ ] Aucune vulnérabilité haute ou critique remontée par Trivy.
+      - [ ] Rapport de revue de sécurité joint à la PR.
+
+  - lab: "3.3"
+    title: "Persister les comptes dans PostgreSQL"
+    labels: [base-de-données]
+    body: |
+      ## Constat
+      Le service Accounts garde clients, comptes et mouvements en mémoire : tout est perdu au redémarrage.
+
+      ## Critères d'acceptation
+      - [ ] Base `accountsdb` déclarée dans l'AppHost.
+      - [ ] Accès par EF Core, schéma créé par migration.
+      - [ ] Seed identique aux données actuelles : mêmes identifiants, devises et soldes initiaux.
+      - [ ] Tests d'intégration verts.
+
+  - lab: "3.4"
+    title: "Moderniser les écrans « comptes » et « virement »"
+    labels: [frontend]
+    body: |
+      ## Besoin
+      Le frontend AngularJS 1.8 n'est plus maintenu. On migre d'abord les écrans « Compte » et « Nouveau virement ».
+
+      ## Critères d'acceptation
+      - [ ] Angular récent : composants standalone, signals, formulaires typés.
+      - [ ] Parité fonctionnelle vérifiée par des tests Playwright sur l'ancien et le nouvel écran.
+      - [ ] Aucun bloquant d'accessibilité (libellés, focus, contrastes).
+      - [ ] Les données saisies par l'utilisateur ne sont jamais interprétées comme du HTML.
+
+  - lab: "4.2"
+    title: "Ajouter un endpoint de santé détaillé à FxRates"
+    labels: [évolution]
+    body: |
+      ## Besoin
+      L'exploitation veut savoir si FxRates est dégradé sans lire ses logs.
+
+      ## Critères d'acceptation
+      - [ ] `GET /health/details` renvoie l'état du fournisseur de taux, la latence moyenne observée et le taux d'échec récent.
+      - [ ] Statut `Degraded` au-delà de 200 ms de latence moyenne ou de 5 % d'échecs.
+      - [ ] Tests unitaires du calcul de statut.
+
+  - lab: "4.2"
+    title: "Déployer sur Kubernetes"
+    labels: [kubernetes, ci-cd]
+    body: |
+      ## Besoin
+      Déployer MiniBank sur un cluster Kubernetes local (kind), puis automatiser le déploiement.
+
+      ## Critères d'acceptation
+      - [ ] Chart Helm généré par `aspire publish`, puis relu.
+      - [ ] Limites de ressources, sondes de vivacité et de disponibilité, utilisateur non root.
+      - [ ] `.github/workflows/cd.yml` : images sur GHCR, cluster kind éphémère, `helm upgrade --install`, test k6 smoke bloquant.
+      - [ ] Déploiement « production » derrière un environnement protégé.

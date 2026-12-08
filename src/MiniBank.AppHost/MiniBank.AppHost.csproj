@@ -1,0 +1,18 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UserSecretsId>minibank-apphost</UserSecretsId>
+    <!-- Le tableau de bord et DCP viennent des paquets NuGet : `dotnet run` suffit, la CLI Aspire est facultative. -->
+    <NoWarn>$(NoWarn);ASPIRE010</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MiniBank.Accounts\MiniBank.Accounts.csproj" />
+    <ProjectReference Include="..\MiniBank.FxRates\MiniBank.FxRates.csproj" />
+    <ProjectReference Include="..\MiniBank.Gateway\MiniBank.Gateway.csproj" />
+    <ProjectReference Include="..\MiniBank.Transfers\MiniBank.Transfers.csproj" />
+    <ProjectReference Include="..\MiniBank.Web.Legacy\MiniBank.Web.Legacy.csproj" />
+  </ItemGroup>
+
+</Project>

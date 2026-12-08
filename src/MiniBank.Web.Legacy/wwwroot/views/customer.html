@@ -1,0 +1,26 @@
+<div class="page-header">
+  <h2>{{customer.fullName}} <small>{{customer.id}} &middot; {{customer.segment}} &middot; {{customer.city}}</small></h2>
+</div>
+
+<table class="table table-hover" style="background: #fff;">
+  <thead>
+    <tr>
+      <th>Compte</th>
+      <th>IBAN</th>
+      <th>Devise</th>
+      <th class="text-right">Solde</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr ng-repeat="account in accounts">
+      <td class="clickable" ng-click="open(account)">{{account.id}}</td>
+      <td>{{account.iban}}</td>
+      <td>{{account.currency}}</td>
+      <td class="text-right">{{account.balance | number:2}}</td>
+      <td class="text-right">
+        <a class="btn btn-xs btn-primary" href="#!/transfer?from={{account.id}}"><span class="glyphicon glyphicon-transfer"></span></a>
+      </td>
+    </tr>
+  </tbody>
+</table>
